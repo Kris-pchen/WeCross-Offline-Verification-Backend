@@ -10,6 +10,7 @@ import com.traffic.wecross.crossverification.util.HashUtils;
 import com.traffic.wecross.crossverification.util.JsonUtils;
 import com.traffic.wecross.crossverification.util.MerkleUtils;
 import com.traffic.wecross.crossverification.util.ValidationUtils;
+import com.traffic.wecross.crossverification.util.CrossChainSelectionValidator;
 import com.traffic.wecross.crossverification.util.ErrorResultFactory;
 import org.springframework.stereotype.Service;
 
@@ -49,6 +50,8 @@ public class MerkleVerificationService {
 
         Map<String, Object> detail = JsonUtils.detail();
         detail.put("dataSourceName", request.dataSourceName);
+        detail.put("sourceChain", request.sourceChain);
+        detail.put("verificationChain", request.verificationChain);
         detail.put("expectedRoot", request.expectedRoot);
         detail.put("totalLeaves", request.leafItems.size());
         detail.put("sampleIndex", request.sampleIndex);
@@ -81,6 +84,7 @@ public class MerkleVerificationService {
         ValidationUtils.requireNotEmpty(request.leafItems, "leafItems");
         ValidationUtils.requireIndexInRange(request.sampleIndex, request.leafItems.size(), "sampleIndex");
         ValidationUtils.requireSha256HexIfPresent(request.expectedRoot, "expectedRoot");
+        CrossChainSelectionValidator.validate(request.sourceChain, request.verificationChain);
     }
 
     private VerificationResult buildErrorResult(MerkleVerifyRequest request, String message) {

@@ -11,7 +11,10 @@ param(
     [string]$MysqlPassword = '',
     [ValidateSet('true', 'false')]
     [string]$MysqlInitializeSchema = 'true',
-    [string]$MavenLocalRepository = ''
+    [string]$MavenLocalRepository = '',
+    [string]$JavaPath = '',
+    [ValidateSet('true', 'false')]
+    [string]$Build = 'true'
 )
 
 Set-StrictMode -Version Latest
@@ -42,6 +45,21 @@ if (-not (Test-Path -LiteralPath $ZokratesPath)) {
 $mvn = Get-Command mvn -ErrorAction SilentlyContinue
 if ($null -eq $mvn) {
     throw "mvn command was not found. Please install Maven or add it to PATH."
+}
+
+if ([string]::IsNullOrWhiteSpace($JavaPath)) {
+    if (-not [string]::IsNullOrWhiteSpace($env:WECROSS_BACKEND_JAVA)) {
+        $JavaPath = $env:WECROSS_BACKEND_JAVA
+    } else {
+        $java = Get-Command java -ErrorAction SilentlyContinue
+        if ($null -eq $java) {
+            throw "java command was not found. Please install Java 11 or add it to PATH."
+        }
+        $JavaPath = $java.Source
+    }
+}
+if (-not (Test-Path -LiteralPath $JavaPath)) {
+    throw "Java executable does not exist: $JavaPath"
 }
 
 if ([string]::IsNullOrWhiteSpace($MavenLocalRepository)) {
@@ -92,11 +110,23 @@ if ($RecordStorage -eq 'mysql') {
     Write-Host "Verification record MySQL initialize schema: $env:VERIFICATION_RECORDS_MYSQL_INITIALIZE_SCHEMA"
 }
 Write-Host "Maven local repository: $MavenLocalRepository"
+Write-Host "Backend Java: $JavaPath"
+Write-Host "Build before start: $Build"
 Write-Host "Starting backend on http://127.0.0.1:8088 ..."
 
 Push-Location -LiteralPath $repoRoot
 try {
-    & mvn -q "-Dmaven.repo.local=$MavenLocalRepository" spring-boot:run
+    $jarPath = Join-Path $repoRoot 'target\transportation_model-1.0-SNAPSHOT.jar'
+    if ($Build -eq 'true') {
+        & mvn -q "-Dmaven.repo.local=$MavenLocalRepository" -DskipTests package
+        if ($LASTEXITCODE -ne 0) {
+            throw "Backend build exited with code $LASTEXITCODE"
+        }
+    }
+    if (-not (Test-Path -LiteralPath $jarPath)) {
+        throw "Backend jar does not exist: $jarPath. Start again with -Build true."
+    }
+    & $JavaPath -jar $jarPath
     if ($LASTEXITCODE -ne 0) {
         throw "Backend exited with code $LASTEXITCODE"
     }

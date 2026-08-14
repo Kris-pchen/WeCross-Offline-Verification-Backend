@@ -53,6 +53,8 @@ class ZkpVerificationServiceTest {
         assertEquals("REAL", result.detail.get("verifierMode"));
         assertEquals("ZOKRATES_CLI", result.detail.get("verifierEngine"));
         assertEquals("traffic-speed-range-v1", result.detail.get("verifyingKeyId"));
+        assertEquals("bcos3", result.detail.get("sourceChain"));
+        assertEquals("chainmaker", result.detail.get("verificationChain"));
         assertEquals("proof accepted", result.detail.get("reason"));
         assertNotNull(recordService.getRecordDetail(result.recordId));
         verify(ledgerService).syncIfRequested(any(), eq(Boolean.TRUE), any());
@@ -102,6 +104,8 @@ class ZkpVerificationServiceTest {
     private ZkpVerifyRequest request() {
         ZkpVerifyRequest request = new ZkpVerifyRequest();
         request.businessId = "traffic-proof-test";
+        request.sourceChain = "bcos3";
+        request.verificationChain = "chainmaker";
         request.circuitId = "traffic-speed-range-v1";
         request.proof = new LinkedHashMap<String, Object>();
         ((LinkedHashMap<String, Object>) request.proof).put("native", true);

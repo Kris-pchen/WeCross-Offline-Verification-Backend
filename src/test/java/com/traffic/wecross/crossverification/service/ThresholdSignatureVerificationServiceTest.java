@@ -66,6 +66,8 @@ class ThresholdSignatureVerificationServiceTest {
         assertEquals(ThresholdSignatureVerifier.ENGINE, result.detail.get("verifierEngine"));
         assertEquals("FROST-ED25519-SHA512", result.detail.get("scheme"));
         assertEquals("traffic-consortium-v1", result.detail.get("policyId"));
+        assertEquals("fabric", result.detail.get("sourceChain"));
+        assertEquals("chainmaker", result.detail.get("verificationChain"));
         assertEquals(Boolean.TRUE, result.detail.get("aggregateSignatureVerified"));
         assertEquals(3, result.detail.get("validSignatureCount"));
         assertNotNull(result.detail.get("canonicalPayloadHash"));
@@ -155,6 +157,8 @@ class ThresholdSignatureVerificationServiceTest {
     private ThresholdSignatureVerifyRequest request() {
         ThresholdSignatureVerifyRequest request = new ThresholdSignatureVerifyRequest();
         request.businessId = "traffic-threshold-test";
+        request.sourceChain = "fabric";
+        request.verificationChain = "chainmaker";
         request.message = "traffic message";
         request.threshold = 3;
         request.totalNodes = 5;
